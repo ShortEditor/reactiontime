@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reaction Time Tester</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #1d2671, #c33764);
+      color: white;
+      text-align: center;
+    }
+    .game-container {
+      max-width: 400px;
+      width: 90%;
+    }
+    #box {
+      width: 100%;
+      height: 200px;
+      background: red;
+      border-radius: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+      transition: background 0.3s ease;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    }
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #00c6ff;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.3s;
+    }
+    button:hover {
+      background: #0072ff;
+      transform: scale(1.05);
+    }
+    #result {
+      font-size: 1.2rem;
+      margin: 10px 0;
+      min-height: 25px;
+    }
+    #level {
+      font-size: 1.3rem;
+      margin: 15px 0;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1>⚡ Reaction Time Tester ⚡</h1>
+    <div id="level">Level: 1</div>
+    <div id="box">Wait for Green...</div>
+    <div id="result"></div>
+    <button id="startBtn">Start</button>
+  </div>
+
+  <script>
+    let box = document.getElementById("box");
+    let result = document.getElementById("result");
+    let startBtn = document.getElementById("startBtn");
+    let levelText = document.getElementById("level");
+
+    let startTime, timeout;
+    let level = 1;
+    let gameActive = false;
+
+    function startGame() {
+      result.textContent = "";
+      box.textContent = "Wait for Green...";
+      box.style.background = "red";
+      gameActive = false;
+
+      let randomTime = Math.random() * (3000 - 1000) + 1000; // 1s to 3s wait
+      timeout = setTimeout(() => {
+        box.style.background = "green";
+        box.textContent = "Tap Now!";
+        startTime = Date.now();
+        gameActive = true;
+      }, randomTime);
+    }
+
+    box.addEventListener("click", () => {
+      if (!startTime) return;
+
+      if (!gameActive) {
+        clearTimeout(timeout);
+        result.textContent = "❌ Too Early! Back to Level 1";
+        level = 1;
+        levelText.textContent = "Level: " + level;
+        startTime = null;
+        return;
+      }
+
+      let reactionTime = Date.now() - startTime;
+      let threshold = 800 - (level * 50); // harder each level
+      if (threshold < 250) threshold = 250; // minimum difficulty cap
+
+      if (reactionTime <= threshold) {
+        result.textContent = `✅ Great! ${reactionTime} ms`;
+        level++;
+      } else {
+        result.textContent = `⏱ Too Slow (${reactionTime} ms)! Back to Level 1`;
+        level = 1;
+      }
+
+      levelText.textContent = "Level: " + level;
+      gameActive = false;
+      startTime = null;
+    });
+
+    startBtn.addEventListener("click", startGame);
+  </script>
+</body>
+</html>
